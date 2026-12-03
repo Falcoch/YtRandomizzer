@@ -1,0 +1,648 @@
+// ---------- HTML Objects ----------
+
+const TxtWindow  = document.getElementById("P-Window-Title");
+
+const SelList    = document.getElementById("Select-Playlist");
+const SelSearch  = document.getElementById("Select-Search");
+
+const BtnShuffle = document.getElementById("Btn-Shuffle");
+const BtnLoad    = document.getElementById("Btn-Load");
+const BtnNext    = document.getElementById("Btn-Next");
+const BtnPrev    = document.getElementById("Btn-Prev");
+const BtnDisplay = document.getElementById("Btn-Display");
+
+const ImgDisplay = document.getElementById("Img-Ghost");
+
+const InpList    = document.getElementById("Inp-Playlist");
+const InpToken   = document.getElementById("Inp-Token");
+const InpSearch  = document.getElementById("Inp-Search");
+const ChkFollow  = document.getElementById("Chb-Follow-Search");
+
+const DivNav     = document.getElementById("Div-Navigation");
+const DivCount   = document.getElementById("Div-Sound-Count");
+const DivList    = document.getElementById("Div-Playlist");
+const DivFollow  = document.getElementById("Div-Follow-Search");
+
+const TxtTitle   = document.getElementById("P-Media-Title");
+const TxtCount   = document.getElementById("P-Playlist-Count");
+
+const DivRestore = document.getElementById("Div-Restore");
+const TxtRestore = document.getElementById("P-Restore-Info");
+const BtnRestore = document.getElementById("Btn-Restore");
+const BtnForget  = document.getElementById("Btn-Forget");
+
+const DlgMessage = document.getElementById("Dlg-Message");
+const TxtDialog  = document.getElementById("P-Dialog-Text");
+const BtnDialog  = document.getElementById("Btn-Dialog-Ok");
+
+const BtnLoop    = document.getElementById("Btn-Loop");
+const ImgLoop    = document.getElementById("Img-Loop");
+
+// ---------- Default State ----------
+
+const IdleVideo = 'GWf9_qSrnOM';
+
+const QueueKey    = "YtRandomizzer.queue";
+const PosKey      = "YtRandomizzer.pos";
+const SaveVersion = 1;
+const IdPattern = /^[A-Za-z0-9_-]{10,}$/;
+
+let Player = null;
+
+let loop   = false;
+
+const Queue =
+{
+    Videos: [],
+    Index: 0
+};
+
+// ---------- Initialisation ----------
+
+Init();
+
+function Init()
+{
+    const Tag = document.createElement('script');
+
+    Tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(Tag);
+
+    HidePanels();
+
+    //if(navigator.userAgent.includes("Electron"))
+    //    document.body.classList.add("Desktop");
+    UpdateTitlebar();
+    navigator.windowControlsOverlay?.addEventListener("geometrychange", UpdateTitlebar);
+
+    const Saved = ReadState();
+
+    if(Saved)
+        ShowRestore(Saved);
+}
+
+// Fucntion name imposed by Youtube player
+function onYouTubeIframeAPIReady()
+{
+    Player = new YT.Player("IFrame-Player-Placeholder",
+    {
+        height: '360',
+        width: '640',
+        events:
+        {
+            'onReady': () => PlayIdle(),
+            'onStateChange': (e) =>
+            {
+                if(e.data === YT.PlayerState.ENDED)
+                {
+                    if(loop)
+                        PlayAt(Queue.Index);
+                    else
+                        GoNext();
+                }
+            },
+            'onError': (e) => 
+            {
+                console.log("Error " + e.data + " : " + Queue.Videos[Queue.Index]?.Title);
+                GoNext();
+            }
+        }
+    });
+}
+
+// ---------- UserInput ----------
+
+function GetKey()
+{
+    return InpToken.value.trim();
+}
+
+function GetListIds()
+{
+    const Ids = [];
+
+    InpList.value.split(/\r\n|\r|\n/).forEach((line) =>
+    {
+        const Text = line.trim();
+        let id;
+
+        if(!Text)
+            return;
+
+        try
+        {
+            id = new URL(Text).searchParams.get('list');
+        }
+        catch
+        {
+            id = Text;
+        }
+
+        if(id && IdPattern.test(id))
+            Ids.push(id);
+    });
+
+    return [...new Set(Ids)];
+}
+
+function TogglePause()
+{
+    if(Player.getPlayerState() === YT.PlayerState.PLAYING)
+        Player.pauseVideo();
+    else
+        Player.playVideo();
+}
+
+function ToggleMute()
+{
+    if(Player.isMuted())
+        Player.unMute();
+    else
+        Player.mute();
+}
+
+function ToggleLoop()
+{
+    loop = !loop;
+    ImgLoop.src = loop ? "assets/Loop.png" : "assets/NoLoop.png";
+}
+
+// ---------- Server Communication ----------
+
+async function FetchList(id, key)
+{
+    const Res = await fetch(`/api/playlist/${id}`,
+    {
+        headers: key ? { 'x-api-key': key } : {}
+    });
+
+    const Data = await Res.json();
+
+    if(!Res.ok)
+        throw new Error(Data.error || "API error");
+
+    return Data;
+}
+
+async function FetchAll(ids)
+{
+    let videos = [];
+
+    for(const Id of ids)
+        videos = videos.concat(await FetchList(Id, GetKey()));
+
+    return videos;
+}
+
+// ---------- Loading ----------
+
+async function LoadLists(shuffle)
+{
+    const Ids = GetListIds();
+
+    if(Ids.length === 0)
+    {
+        ShowMessage("No valid playlist link found.");
+        return;
+    }
+
+    try
+    {
+        let videos = await FetchAll(Ids);
+
+        if(videos.length === 0)
+        {
+            ShowMessage("No playable video found in these playlists.");
+            return;
+        }
+
+        if(shuffle)
+            videos = Shuffle(videos);
+
+        ClearList();
+        AddVideos(videos);
+        SaveQueue();
+    }
+    catch(e)
+    {
+        ShowMessage(e.message);
+        return;
+    }
+
+    StartPlayer();
+}
+
+function Shuffle(list)
+{
+    for(let i = list.length - 1; i > 0; i--)
+    {
+        const J = Math.floor(Math.random() * (i + 1));
+
+        [list[i], list[J]] = [list[J], list[i]];
+    }
+
+    return list;
+}
+
+function AddVideos(videos)
+{
+    const Frag = document.createDocumentFragment();
+
+    videos.forEach((video, i) =>
+    {
+        const Pos = Queue.Videos.length + i;
+
+        Frag.append(new Option(Pos + " | " + video.Title, Pos));
+    });
+
+    SelList.disabled = false;
+    SelList.append(Frag);
+
+    Queue.Videos = Queue.Videos.concat(videos);
+}
+
+function ClearList()
+{
+    ClearResults();
+    InpSearch.value = "";
+
+    Queue.Videos = [];
+    Queue.Index = 0;
+
+    SelList.disabled = true;
+    SelList.innerHTML = "";
+    SelList.selectedIndex = 0;
+}
+
+// ---------- Reading ----------
+
+function PlayIdle()
+{
+    Player.loadVideoById(IdleVideo);
+    Player.mute();
+    Player.playVideo();
+
+    HidePanels();
+}
+
+function StartPlayer(index = 0, time = 0)
+{
+    PlayAt(index, time);
+    Player.unMute();
+    Player.playVideo();
+
+    SetTitleHidden(false);
+    SetNavHidden(false);
+    SetBarHidden(false);
+    SetListHidden(false);
+}
+
+function PlayAt(index, time = 0)
+{
+    const Video = Queue.Videos[index];
+
+    if(!Video)
+        return;
+
+    Queue.Index = Number(index);
+    SelList.selectedIndex = Queue.Index;
+
+    Player.loadVideoById({ videoId: Video.Id, startSeconds: time });
+
+    UpdateCount();
+    UpdateTitle();
+    SavePos(time);
+}
+
+function PlayNext()
+{
+    PlayAt((Queue.Index + 1) % Queue.Videos.length);
+}
+
+function PlayPrev()
+{
+    PlayAt((Queue.Index - 1 + Queue.Videos.length) % Queue.Videos.length);
+}
+
+function PlayNextSearch()
+{
+    if(SelSearch.options.length <= 0)
+        return;
+
+    let pos = ++SelSearch.selectedIndex;
+    if(pos >= SelSearch.options.length)
+    {
+        pos = 0;
+        SelSearch.selectedIndex = 0;
+    }
+
+    PlayAt(SelSearch.options[pos].value);
+}
+
+function PlayPrevSearch()
+{
+    if(SelSearch.options.length <= 0)
+        return;
+
+    let pos = --SelSearch.selectedIndex;
+    if(pos < 0)
+    {
+        pos = SelSearch.options.length - 1;
+        SelSearch.selectedIndex = SelSearch.options.length - 1;
+    }
+
+    PlayAt(SelSearch.options[pos].value);
+}
+
+function GoNext()
+{
+    if(ChkFollow.checked)
+        PlayNextSearch();
+    else
+        PlayNext();
+}
+
+function GoPrev()
+{
+    if(ChkFollow.checked)
+        PlayPrevSearch();
+    else
+        PlayPrev();
+}
+
+// ---------- Searching ----------
+
+function Search(text)
+{
+    const Query = text.toLowerCase();
+
+    ClearResults();
+    SelSearch.disabled = false;
+
+    Queue.Videos.forEach((video, i) =>
+    {
+        if(video.Title.toLowerCase().includes(Query))
+            SelSearch.add(new Option(i + " | " + video.Title, i));
+    });
+
+    SetResultsHidden(SelSearch.options.length === 0);
+}
+
+function ClearResults()
+{
+    SelSearch.disabled = true;
+    SelSearch.innerHTML = "";
+    SelSearch.selectedIndex = 0;
+}
+
+// ---------- Display ----------
+
+function UpdateCount()
+{
+    TxtCount.innerText = "Current Song: " + (Queue.Index + 1) + "/" + Queue.Videos.length;
+}
+
+function UpdateTitle()
+{
+    let title = Queue.Videos[Queue.Index].Title;
+    TxtTitle.innerText = title;
+    document.title = "YtRandomizzer - " + title;
+    TxtWindow.innerText = "YtRandomizzer - " + title;
+}
+
+function UpdateTitlebar()
+{
+    const Shown = navigator.windowControlsOverlay?.visible === true;
+    document.body.classList.toggle("Desktop", Shown);
+}
+
+function SetNavHidden(state)
+{
+    DivNav.hidden = state;
+    DivCount.hidden = state;
+}
+
+function SetBarHidden(state)
+{
+    InpSearch.hidden = state;
+}
+
+function SetResultsHidden(state)
+{
+    SelSearch.hidden = state;
+    DivFollow.hidden = state;
+}
+
+function SetListHidden(state)
+{
+    DivList.hidden = state;
+}
+
+function SetTitleHidden(state)
+{
+    TxtTitle.hidden = state;
+}
+
+function HidePanels()
+{
+    SetTitleHidden(true);
+    SetNavHidden(true);
+    SetResultsHidden(true);
+    SetBarHidden(true);
+    SetListHidden(true);
+}
+
+// ---------- Saving ----------
+
+function SaveQueue()
+{
+    const Data = { Version: SaveVersion, Lists: InpList.value, Videos: Queue.Videos };
+
+    try
+    {
+        localStorage.setItem(QueueKey, JSON.stringify(Data));
+    }
+    catch
+    {
+        
+    }
+}
+
+function SavePos(time)
+{
+    const Data = { Index: Queue.Index, Time: Math.floor(time) };
+
+    try
+    {
+        localStorage.setItem(PosKey, JSON.stringify(Data));
+    }
+    catch
+    {
+        
+    }
+}
+
+function SaveCurrent()
+{
+    if(Player && Queue.Videos.length > 0)
+        SavePos(Player.getCurrentTime());
+}
+
+function ReadState()
+{
+    try
+    {
+        const Stored = JSON.parse(localStorage.getItem(QueueKey));
+        const Pos   = JSON.parse(localStorage.getItem(PosKey)) || { Index: 0, Time: 0 };
+
+        if(Stored && Stored.Version === SaveVersion && Stored.Videos.length > 0)
+        {
+            return {
+                Lists: Stored.Lists,
+                Videos: Stored.Videos,
+                Index: Math.min(Pos.Index, Stored.Videos.length - 1),
+                Time: Pos.Time
+            };
+        }
+    }
+    catch
+    {
+        return null;
+    }
+
+    return null;
+}
+
+function ShowRestore(saved)
+{
+    const Video = saved.Videos[saved.Index];
+
+    TxtRestore.innerText = `Resume your last session? (${saved.Videos.length} videos)` ;
+    DivRestore.hidden = false;
+}
+
+function RestoreState(saved)
+{
+    if(!Player || !saved)
+        return;
+
+    InpList.value = saved.Lists;
+
+    ClearList();
+    AddVideos(saved.Videos);
+    StartPlayer(saved.Index, saved.Time);
+
+    DivRestore.hidden = true;
+}
+
+function ForgetState()
+{
+    localStorage.removeItem(QueueKey);
+    localStorage.removeItem(PosKey);
+
+    DivRestore.hidden = true;
+}
+
+function ShowMessage(text)
+{
+    TxtDialog.innerText = text;
+    DlgMessage.showModal();
+}
+
+BtnDialog.addEventListener("click", () => DlgMessage.close());
+
+// ---------- Events ----------
+
+document.addEventListener("keydown", e => 
+{
+    // Typing in a field, or a message is open: keys keep their normal role
+    if(e.target.matches("input, textarea") || DlgMessage.open)
+        return;
+
+    // Key held down, Ctrl/Alt combos, or nothing loaded yet: do nothing
+    if(e.repeat || e.ctrlKey || e.altKey || e.metaKey || Queue.Videos.length === 0)
+        return;
+
+    switch(e.key)
+    {
+        case " ":
+            TogglePause();
+        break;
+
+        case "ArrowRight":
+            GoNext();
+        break;
+
+        case "ArrowLeft":
+            GoPrev();
+        break;
+
+        case "m":
+        case "M":
+            ToggleMute();
+        break;
+
+        case "n":
+        case "N":
+            if(!e.shiftKey)
+                return;
+
+            GoNext();
+        break;
+
+        case "p":
+        case "P":
+            if(!e.shiftKey)
+                return;
+
+            GoPrev();
+        break;
+
+        case "l":
+        case "L":
+            ToggleLoop();
+        break;
+
+        default:
+            return;
+    }
+
+    e.preventDefault();
+});
+
+BtnLoad.addEventListener("click", () => LoadLists(false));
+BtnShuffle.addEventListener("click", () => LoadLists(true));
+
+BtnNext.addEventListener("click", GoNext);
+BtnPrev.addEventListener("click", GoPrev);
+
+BtnLoop.addEventListener("click", ToggleLoop);
+
+BtnDisplay.addEventListener("click", () =>
+{
+    if(!Player)
+        return;
+
+    const Frame  = Player.getIframe();
+    const Hidden = window.getComputedStyle(Frame).display === 'none';
+
+    Frame.style.setProperty("display", Hidden ? "block" : "none", "important");
+    ImgDisplay.src = Hidden ? "assets/Show.png" : "assets/Hide.png";
+});
+
+SelList.addEventListener("change", (e) => PlayAt(e.target.value));
+SelSearch.addEventListener("change", (e) => PlayAt(e.target.value));
+
+InpSearch.addEventListener("input", (e) =>
+{
+    if(e.target.value.length >= 2)
+        Search(e.target.value);
+    else
+        SetResultsHidden(true);
+});
+
+BtnRestore.addEventListener("click", () => RestoreState(ReadState()));
+BtnForget.addEventListener("click", ForgetState);
+
+setInterval(SaveCurrent, 5000);
+window.addEventListener("pagehide", SaveCurrent);

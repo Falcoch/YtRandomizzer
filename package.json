@@ -1,0 +1,45 @@
+{
+  "name": "ytrandomizzer",
+  "productName": "YtRandomizzer",
+  "version": "1.2.1",
+  "description": "YouTube playlist shuffler",
+  "main": "Main.js",
+  "scripts": {
+    "start": "electron .",
+    "web": "node Server.js", 
+    "build:windows": "electron-builder --win",
+    "build:linux": "electron-builder --linux",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.ytrandomizzer.app",
+    "files": [
+      "Main.js",
+      "Server.js",
+      "public/**/*",
+      ".env"
+    ],
+    "win": {
+      "target": "portable"
+    },
+    "linux": {
+      "target": "AppImage"
+    },
+    "portable": {
+      "artifactName": "${productName}.${ext}"
+    }
+  }
+}

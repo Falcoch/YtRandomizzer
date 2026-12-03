@@ -1,0 +1,578 @@
+/*
+ *  Index.css
+ *
+ */
+
+/* ---- Page -------------------------------------------- */
+
+body
+{
+    font-family: "Red Hat Text", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    background-color: #000000;
+    color: #ffffff;
+    padding-top: 1%;
+}
+
+/* ---- Page scrollbar ---------------------------------- */
+
+html::-webkit-scrollbar
+{
+    width: 12px;
+    height: 12px;
+}
+
+html::-webkit-scrollbar-track
+{
+    background-color: #000000;
+}
+
+html::-webkit-scrollbar-thumb
+{
+    background-color: #FF0042;
+    border: 3px solid #000000;
+    border-radius: 1px;
+}
+
+html::-webkit-scrollbar-thumb:hover
+{
+    background-color: #FFC300;
+}
+
+/* ---- Text -------------------------------------------- */
+
+.Text-Major
+{
+    font-size: x-large;
+}
+
+.Text-Medium
+{
+    font-size: medium;
+    color: #dddddd;
+}
+
+.Text-Small
+{
+    font-size: small;
+    color: #dddddd;
+}
+
+/* ---- All buttons ------------------------------------- */
+
+button
+{
+    transition: transform 0.15s, filter 0.15s;
+}
+
+button:active
+{
+    transform: scale(0.94);
+    filter: brightness(0.85);
+    transition: transform 0.05s, filter 0.05s !important;
+}
+
+/* ---- Title bar --------------------------------------- */
+
+#Div-Titlebar
+{
+    display: none;
+}
+
+.Desktop
+{
+    padding-top: calc(32px + 1%);
+}
+
+.Desktop #Div-Titlebar
+{
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: env(titlebar-area-width, 100%);
+    height: env(titlebar-area-height, 32px);
+    padding-left: 12px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #000000;
+    color: #ffffff;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 12px;
+    line-height: 32px;
+    user-select: none;
+    app-region: drag;
+    z-index: 100;
+}
+
+#Img-Titlebar
+{
+    width: 18px;
+    height: 18px;
+}
+
+/* ---- Header ------------------------------------------ */
+
+#Div-Logo
+{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#Img-Logo
+{
+    width: 30%;
+}
+
+#Div-Header
+{
+    text-align: center;
+}
+
+/* ---- Resume banner ----------------------------------- */
+
+#Div-Restore
+{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    width: 40%;
+    margin: 12px auto 0 auto;
+    padding: 12px 16px;
+    background-color: #000000;
+    border: 1px solid #000000;
+    border-radius: 1px;
+    text-align: center;
+    animation: Restore-In 0.3s ease;
+}
+
+#Div-Restore[hidden]
+{
+    display: none;
+}
+
+#P-Restore-Info
+{
+    flex-basis: 100%;
+    margin: 0;
+    font-size: medium;
+    color: #dddddd;
+    overflow-wrap: anywhere;
+}
+
+#Btn-Restore,
+#Btn-Forget
+{
+    padding: 10px 24px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#Btn-Restore
+{
+    background-color: #FF0042;
+    color: #ffffff;
+    border: none;
+}
+
+#Btn-Forget
+{
+    background-color: #FFC300;
+    color: #ffffff;
+    border: none;
+}
+
+#Btn-Restore:hover,
+#Btn-Forget:hover
+{
+    filter: brightness(1.15);
+}
+
+#Btn-Restore:focus-visible,
+#Btn-Forget:focus-visible
+{
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+@keyframes Restore-In
+{
+    from
+    {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to
+    {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 700px)
+{
+    #Div-Restore
+    {
+        width: 90%;
+    }
+}
+
+/* ---- Playlist form ----------------------------------- */
+
+#Div-Shuffler
+{
+    text-align: center;
+    margin-top: 1%;
+}
+
+#Inp-Playlist
+{
+    margin-top: 8px;
+    width: 45%;
+    text-align: center;
+}
+
+#Div-Token
+{
+    text-align: center;
+}
+
+#Inp-Token
+{
+    width: 15%;
+    padding: 4px;
+    box-sizing: border-box;
+    font-size: smaller;
+}
+
+#Inp-Token::placeholder
+{
+    text-align: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* ---- Load buttons ------------------------------------ */
+
+#Div-Shuffler-Buttons
+{
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+#Btn-Load
+{
+    background-color: #FF0042;
+    color: #ffffff;
+    padding: 12px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    margin-right: 32px;
+    width: 180px;
+    height: 50px;
+}
+
+#Btn-Display
+{
+    background-color: #ffffff;
+    color: #ffffff;
+    padding: 6px 10px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    margin-right: 8px;
+    margin-left: 8px;
+}
+
+#Btn-Shuffle
+{
+    background-color: #FFC300;
+    color: #ffffff;
+    padding: 12px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    margin-left: 32px;
+    width: 180px;
+    height: 50px;
+}
+
+/* ---- Player ------------------------------------------ */
+
+#Div-Current-Label
+{
+    display: flex;
+    justify-content: center;
+    margin-top: 8px;
+    text-align: center;
+}
+
+#Div-Player
+{
+    display: flex;
+    justify-content: center;
+}
+
+/* ---- Navigation -------------------------------------- */
+
+#Div-Navigation
+{
+    margin-top: 16px;
+    text-align: center;
+}
+
+#Btn-Prev
+{
+    background-color: #FF0042;
+    color: #ffffff;
+    padding: 12px 48px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    margin: 8px;
+    margin-right: 16px;
+}
+
+#Btn-Loop
+{
+    background-color: #ffffff;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    vertical-align: top;
+    margin: 8px;
+}
+
+#Img-Loop
+{
+    display: block;
+}
+
+#Btn-Next
+{
+    background-color: #FFC300;
+    color: #ffffff;
+    padding: 12px 48px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    margin: 8px;
+    margin-left: 16px;
+}
+
+#Div-Sound-Count
+{
+    text-align: center;
+}
+
+/* ---- Playlist ---------------------------------------- */
+
+#Div-Playlist
+{
+    text-align: center;
+}
+
+#Select-Playlist
+{
+    width: 40%;
+}
+
+#Select-Playlist option:checked
+{
+    background-color: #FF0042;
+}
+
+#Select-Playlist option:hover
+{
+    background-color: #dddddd;
+}
+
+/* ---- Search ------------------------------------------ */
+
+#Div-Searchlist
+{
+    margin-top: 12px;
+    text-align: center;
+}
+
+#Inp-Search
+{
+    width: 40%;
+}
+
+#Select-Search
+{
+    margin-top: 12px;
+    width: 40%;
+}
+
+#Select-Search option:checked
+{
+    background-color: #FFC300;
+}
+
+#Select-Search option:hover
+{
+    background-color: #dddddd;
+}
+
+#Div-Follow-Search
+{
+    margin-top: 12px;
+}
+
+#Chb-Follow-Search:checked
+{
+    accent-color: #FF0042;
+}
+
+/* ---- Message dialog ---------------------------------- */
+
+#Dlg-Message
+{
+    border: 2px solid #FF0042;
+    border-radius: 1px;
+    padding: 24px 32px;
+    max-width: 420px;
+    background-color: #111111;
+    color: #ffffff;
+    text-align: center;
+}
+
+#Dlg-Message::backdrop
+{
+    background-color: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(6px);
+}
+
+#P-Dialog-Text
+{
+    margin: 0 0 20px 0;
+    font-size: 16px;
+}
+
+#Btn-Dialog-Ok
+{
+    background-color: #FF0042;
+    color: #ffffff;
+    padding: 10px 0;
+    width: 120px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* ---- Unused (not found in the HTML) ------------------ */
+
+.Text-Error
+{
+    font-size: medium;
+    font-weight: bold;
+    color: #FF0042;
+}
+
+#Div-Token-Checkbox
+{
+    text-align: center;
+}
+
+#Div-Title
+{
+    text-align: center;
+}
+
+#Div-Session
+{
+    text-align: center;
+}
+
+#Btn-Resume
+{
+    background-color: #ffffff;
+    color: #000000;
+    padding: 12px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    margin: 8px;
+    margin-right: 96px;
+}
+
+#Btn-Reset
+{
+    background-color: #ffffff;
+    color: #000000;
+    padding: 12px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    margin: 8px;
+    margin-left: 96px;
+}
