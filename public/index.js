@@ -99,15 +99,12 @@ function Init()
 
     HidePanels();
 
-    //if(navigator.userAgent.includes("Electron"))
-    //    document.body.classList.add("Desktop");
     UpdateTitlebar();
     navigator.windowControlsOverlay?.addEventListener("geometrychange", UpdateTitlebar);
 
-    const Saved = ReadState();
-
-    if(Saved)
-        ShowRestore(Saved);
+    const StoredCount = ReadQueueCount();
+    if(StoredCount > 0)
+        ShowRestore(StoredCount);
 }
 
 // Fucntion name imposed by Youtube player
@@ -320,6 +317,7 @@ async function LoadLists(shuffle)
         ClearList();
         AddVideos(videos);
         SaveQueue();
+        DivRestore.hidden = true;
     }
     catch(e)
     {
@@ -655,29 +653,37 @@ function SaveCurrent()
         SavePos(Player.getCurrentTime());
 }
 
-function ReadState()
+function ReadJson(key)
 {
     try
     {
-        const Stored = JSON.parse(localStorage.getItem(Settings.Keys.Queue));
-        const Pos   = JSON.parse(localStorage.getItem(Settings.Keys.Pos)) || { Index: 0, Time: 0 };
-
-        if(Stored && Stored.Version === Settings.SaveVersion && Stored.Videos.length > 0)
-        {
-            return {
-                Lists: Stored.Lists,
-                Videos: Stored.Videos,
-                Index: Math.min(Pos.Index, Stored.Videos.length - 1),
-                Time: Pos.Time
-            };
-        }
+        return JSON.parse(localStorage.getItem(key));
     }
     catch
     {
         return null;
     }
+}
 
-    return null;
+function ReadQueue()
+{
+    const Stored = ReadJson(Settings.Keys.Queue);
+
+    if(Stored?.Version !== Settings.SaveVersion || !Stored.Videos?.length)
+        return null;
+
+    return Stored;
+}
+
+function ReadQueueCount()
+{
+    const Stored = ReadQueue();
+    return Stored ? Stored.Videos.length : 0;
+}
+
+function ReadPos()
+{
+    return ReadJson(Settings.Keys.Pos) || { Index: 0, Time: 0 };
 }
 
 function SaveFavorites()
@@ -696,36 +702,35 @@ function SaveFavorites()
 
 function ReadFavorites()
 {
-    try
-    {
-        const Stored = JSON.parse(localStorage.getItem(Settings.Keys.Favorites)) || [];
+    const Stored = ReadJson(Settings.Keys.Favorites);
 
-        return new Map(Stored.map((video) => [video.Id, video.Title]));
-    }
-    catch
-    {
+    if(!Array.isArray(Stored))
         return new Map();
-    }
+
+    return new Map(Stored.map((video) => [video.Id, video.Title]));
 }
 
-function ShowRestore(saved)
+function ShowRestore(count)
 {
-    const Video = saved.Videos[saved.Index];
-
-    TxtRestore.innerText = `Resume your last session? (${saved.Videos.length} videos)` ;
+    TxtRestore.innerText = `Resume your last session? (${count} videos)`;
     DivRestore.hidden = false;
 }
 
-function RestoreState(saved)
+function RestoreState()
 {
-    if(!Player || !saved)
+    const Stored = ReadQueue();
+
+    if(!Player || !Stored)
         return;
 
-    InpList.value = saved.Lists;
+    // Read before StartPlayer, which saves a new position
+    const Pos = ReadPos();
+
+    InpList.value = Stored.Lists;
 
     ClearList();
-    AddVideos(saved.Videos);
-    StartPlayer(saved.Index, saved.Time);
+    AddVideos(Stored.Videos);
+    StartPlayer(Math.min(Pos.Index, Queue.Videos.length - 1), Pos.Time);
 
     DivRestore.hidden = true;
 }
@@ -842,7 +847,7 @@ BtnFav.addEventListener("click", () => ToggleFavorite(Queue.Index));
 SelList.addEventListener("contextmenu", OnContextMenu);
 SelSearch.addEventListener("contextmenu", OnContextMenu);
 
-BtnRestore.addEventListener("click", () => RestoreState(ReadState()));
+BtnRestore.addEventListener("click", RestoreState);
 BtnForget.addEventListener("click", ForgetState);
 
 setInterval(SaveCurrent, 5000);
