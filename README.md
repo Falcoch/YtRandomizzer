@@ -91,6 +91,6 @@ Playlists must be public or unlisted.
 > [!NOTE]
 > The `.env` file is not included in builds, so your API key stays private. Users paste their own key into the token field.
 
-## AI usage
+## AI usage 🤖
 
 [Claude](https://claude.com) <span style="color:#D97757"> Opus </span> was used to help implement features, review and refactor code, and write documentation. All changes are reviewed by the author.
