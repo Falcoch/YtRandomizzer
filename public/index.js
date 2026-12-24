@@ -43,26 +43,47 @@ const ImgCase    = document.getElementById("Img-Case");
 const BtnRegex   = document.getElementById("Btn-Regex");
 const ImgRegex   = document.getElementById("Img-Regex");
 
+const BtnFav     = document.getElementById("Btn-Favorite");
+const ImgFav     = document.getElementById("Img-Favorite");
+const BtnOnlyFav = document.getElementById("Btn-Only-Favorites");
+const ImgOnlyFav = document.getElementById("Img-Only-Favorites");
+
 // ---------- Default State ----------
 
-const IdleVideo = 'GWf9_qSrnOM';
+const Settings =
+{
+    IdleVideo: "GWf9_qSrnOM",
+    SaveVersion: 1,
+    IdPattern: /^[A-Za-z0-9_-]{10,}$/,
+    Keys:
+    {
+        Queue: "YtRandomizzer.queue",
+        Pos: "YtRandomizzer.pos",
+        Favorites: "YtRandomizzer.favorites"
+    }
+};
 
-const QueueKey    = "YtRandomizzer.queue";
-const PosKey      = "YtRandomizzer.pos";
-const SaveVersion = 1;
-const IdPattern = /^[A-Za-z0-9_-]{10,}$/;
-
+// YouTube player, null until the YouTube API is loaded
 let Player = null;
-
-let loop   = false;
-
-let matchCase = false;
-let useRegex  = false;
 
 const Queue =
 {
     Videos: [],
-    Index: 0
+    Index: 0,
+    Loop: false
+};
+
+const Filter =
+{
+    MatchCase: false,
+    UseRegex: false,
+    OnlyFavorites: false
+};
+
+const Library =
+{
+    // Map: video Id -> Title
+    Favorites: ReadFavorites()
 };
 
 // ---------- Initialisation ----------
@@ -106,7 +127,7 @@ function onYouTubeIframeAPIReady()
 
                 if(e.data === YT.PlayerState.ENDED)
                 {
-                    if(loop)
+                    if(Queue.Loop)
                         PlayAt(Queue.Index);
                     else
                         GoNext();
@@ -150,7 +171,7 @@ function GetListIds()
             id = Text;
         }
 
-        if(id && IdPattern.test(id))
+        if(id && Settings.IdPattern.test(id))
             Ids.push(id);
     });
 
@@ -175,24 +196,73 @@ function ToggleMute()
 
 function ToggleLoop()
 {
-    loop = !loop;
-    ImgLoop.src = loop ? "assets/Loop.png" : "assets/NoLoop.png";
+    Queue.Loop = !Queue.Loop;
+    SetToggle(BtnLoop, ImgLoop, "Loop", Queue.Loop);
 }
 
 function ToggleCase()
 {
-    matchCase = !matchCase;
-    ImgCase.src = matchCase ? "assets/Case.png" : "assets/NoCase.png";
-    BtnCase.setAttribute("aria-pressed", matchCase);
+    Filter.MatchCase = !Filter.MatchCase;
+    SetToggle(BtnCase, ImgCase, "Case", Filter.MatchCase);
     UpdateSearch();
 }
 
 function ToggleRegex()
 {
-    useRegex = !useRegex;
-    ImgRegex.src = useRegex ? "assets/Regex.png" : "assets/NoRegex.png";
-    BtnRegex.setAttribute("aria-pressed", useRegex);
+    Filter.UseRegex = !Filter.UseRegex;
+    SetToggle(BtnRegex, ImgRegex, "Regex", Filter.UseRegex);
     UpdateSearch();
+}
+
+function ToggleOnlyFavorites()
+{
+    Filter.OnlyFavorites = !Filter.OnlyFavorites;
+    SetToggle(BtnOnlyFav, ImgOnlyFav, "Favorite", Filter.OnlyFavorites);
+    UpdateSearch();
+}
+
+function ToggleFavorite(index)
+{
+    const Video = Queue.Videos[index];
+
+    if(!Video)
+        return;
+
+    if(!Library.Favorites.delete(Video.Id))
+        Library.Favorites.set(Video.Id, Video.Title);
+
+    SaveFavorites();
+    UpdateFavorite();
+
+    Queue.Videos.forEach((video, i) =>
+    {
+        if(video.Id !== Video.Id)
+            return;
+
+        SelList.options[i].text = GetLabel(video, i);
+
+        const Result = SelSearch.querySelector(`option[value="${i}"]`);
+
+        if(Result)
+            Result.text = GetLabel(video, i);
+    });
+
+    if(Filter.OnlyFavorites)
+    {
+        const Selected = SelSearch.value;
+
+        UpdateSearch();
+        SelSearch.value = Selected;
+    }
+}
+
+function OnContextMenu(e)
+{
+    if(!e.target.matches("option"))
+        return;
+
+    e.preventDefault();
+    ToggleFavorite(e.target.value);
 }
 
 // ---------- Server Communication ----------
@@ -280,13 +350,14 @@ function AddVideos(videos)
     {
         const Pos = Queue.Videos.length + i;
 
-        Frag.append(new Option(Pos + " - " + video.Title, Pos));
+        Frag.append(new Option(GetLabel(video, Pos), Pos));
     });
 
     SelList.disabled = false;
     SelList.append(Frag);
 
     Queue.Videos = Queue.Videos.concat(videos);
+    UpdateSearch();
 }
 
 function ClearList()
@@ -307,7 +378,7 @@ function ClearList()
 
 function PlayIdle()
 {
-    Player.loadVideoById(IdleVideo);
+    Player.loadVideoById(Settings.IdleVideo);
     Player.mute();
     Player.playVideo();
 
@@ -340,6 +411,7 @@ function PlayAt(index, time = 0)
 
     UpdateCount();
     UpdateTitle();
+    UpdateFavorite();
     SavePos(time);
 }
 
@@ -403,10 +475,10 @@ function GoPrev()
 
 function Match(left, right)
 {
-    if(useRegex)
-        return new RegExp(right, matchCase ? "" : "i").test(left);
+    if(Filter.UseRegex)
+        return new RegExp(right, Filter.MatchCase ? "" : "i").test(left);
 
-    if(matchCase)
+    if(Filter.MatchCase)
         return left.includes(right);
 
     return left.toLowerCase().includes(right.toLowerCase());
@@ -416,7 +488,7 @@ function UpdateSearch()
 {
     InpSearch.classList.remove("Invalid");
 
-    if(InpSearch.value.length >= 2)
+    if(InpSearch.value.length >= 2 || Filter.OnlyFavorites)
         Search(InpSearch.value);
     else
         SetResultsHidden(true);
@@ -430,9 +502,12 @@ function Search(text)
     {
         Queue.Videos.forEach((video, i) =>
         {
+            if(Filter.OnlyFavorites && !Library.Favorites.has(video.Id))
+                return;
+
             if(Match(video.Title, text))
             {
-                const Item = new Option(i + " - " + video.Title, i);
+                const Item = new Option(GetLabel(video, i), i);
 
                 Item.classList.toggle("Unplayable", video.Playable === false);
                 Frag.append(Item);
@@ -460,6 +535,22 @@ function ClearResults()
 }
 
 // ---------- Display ----------
+
+function SetToggle(button, image, icon, state)
+{
+    image.src = `assets/${state ? "" : "No"}${icon}.png`;
+    button.setAttribute("aria-pressed", state);
+}
+
+function GetLabel(video, index)
+{
+    return index + (Library.Favorites.has(video.Id) ? " ★ " : " ■ ") + video.Title;
+}
+
+function UpdateFavorite()
+{
+    SetToggle(BtnFav, ImgFav, "Favorite", Library.Favorites.has(Queue.Videos[Queue.Index].Id));
+}
 
 function SetPlayable(index, state)
 {
@@ -532,11 +623,11 @@ function HidePanels()
 
 function SaveQueue()
 {
-    const Data = { Version: SaveVersion, Lists: InpList.value, Videos: Queue.Videos };
+    const Data = { Version: Settings.SaveVersion, Lists: InpList.value, Videos: Queue.Videos };
 
     try
     {
-        localStorage.setItem(QueueKey, JSON.stringify(Data));
+        localStorage.setItem(Settings.Keys.Queue, JSON.stringify(Data));
     }
     catch
     {
@@ -550,7 +641,7 @@ function SavePos(time)
 
     try
     {
-        localStorage.setItem(PosKey, JSON.stringify(Data));
+        localStorage.setItem(Settings.Keys.Pos, JSON.stringify(Data));
     }
     catch
     {
@@ -568,10 +659,10 @@ function ReadState()
 {
     try
     {
-        const Stored = JSON.parse(localStorage.getItem(QueueKey));
-        const Pos   = JSON.parse(localStorage.getItem(PosKey)) || { Index: 0, Time: 0 };
+        const Stored = JSON.parse(localStorage.getItem(Settings.Keys.Queue));
+        const Pos   = JSON.parse(localStorage.getItem(Settings.Keys.Pos)) || { Index: 0, Time: 0 };
 
-        if(Stored && Stored.Version === SaveVersion && Stored.Videos.length > 0)
+        if(Stored && Stored.Version === Settings.SaveVersion && Stored.Videos.length > 0)
         {
             return {
                 Lists: Stored.Lists,
@@ -587,6 +678,34 @@ function ReadState()
     }
 
     return null;
+}
+
+function SaveFavorites()
+{
+    const Data = [...Library.Favorites].map(([Id, Title]) => ({ Id, Title }));
+
+    try
+    {
+        localStorage.setItem(Settings.Keys.Favorites, JSON.stringify(Data));
+    }
+    catch
+    {
+        
+    }
+}
+
+function ReadFavorites()
+{
+    try
+    {
+        const Stored = JSON.parse(localStorage.getItem(Settings.Keys.Favorites)) || [];
+
+        return new Map(Stored.map((video) => [video.Id, video.Title]));
+    }
+    catch
+    {
+        return new Map();
+    }
 }
 
 function ShowRestore(saved)
@@ -613,8 +732,8 @@ function RestoreState(saved)
 
 function ForgetState()
 {
-    localStorage.removeItem(QueueKey);
-    localStorage.removeItem(PosKey);
+    localStorage.removeItem(Settings.Keys.Queue);
+    localStorage.removeItem(Settings.Keys.Pos);
 
     DivRestore.hidden = true;
 }
@@ -674,6 +793,11 @@ document.addEventListener("keydown", e =>
             GoPrev();
         break;
 
+        case "f":
+        case "F":
+            ToggleFavorite(Queue.Index);
+        break;
+
         case "l":
         case "L":
             ToggleLoop();
@@ -712,6 +836,11 @@ SelSearch.addEventListener("change", (e) => PlayAt(e.target.value));
 InpSearch.addEventListener("input", UpdateSearch);
 BtnCase.addEventListener("click", ToggleCase);
 BtnRegex.addEventListener("click", ToggleRegex);
+BtnOnlyFav.addEventListener("click", ToggleOnlyFavorites);
+
+BtnFav.addEventListener("click", () => ToggleFavorite(Queue.Index));
+SelList.addEventListener("contextmenu", OnContextMenu);
+SelSearch.addEventListener("contextmenu", OnContextMenu);
 
 BtnRestore.addEventListener("click", () => RestoreState(ReadState()));
 BtnForget.addEventListener("click", ForgetState);

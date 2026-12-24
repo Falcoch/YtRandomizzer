@@ -357,7 +357,8 @@ button:active
     margin-right: 16px;
 }
 
-#Btn-Loop
+#Btn-Loop,
+#Btn-Favorite
 {
     background-color: #ffffff;
     padding: 6px 10px;
@@ -368,7 +369,8 @@ button:active
     margin: 8px;
 }
 
-#Img-Loop
+#Img-Loop,
+#Img-Favorite
 {
     display: block;
 }
@@ -409,6 +411,15 @@ button:active
     background-color: #dddddd;
 }
 
+/* Same height for every line, with or without the favorite star */
+#Select-Playlist option,
+#Select-Search option
+{
+    height: 17px;
+    line-height: 17px;
+    overflow: hidden;
+}
+
 #Select-Playlist option.Unplayable,
 #Select-Search option.Unplayable
 {
@@ -443,7 +454,8 @@ button:active
 }
 
 #Btn-Case,
-#Btn-Regex
+#Btn-Regex,
+#Btn-Only-Favorites
 {
     background-color: #ffffff;
     padding: 4px;
@@ -453,7 +465,8 @@ button:active
 }
 
 #Img-Case,
-#Img-Regex
+#Img-Regex,
+#Img-Only-Favorites
 {
     display: block;
     width: 16px;
