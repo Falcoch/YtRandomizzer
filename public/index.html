@@ -12,63 +12,47 @@
       <img id="Img-Titlebar" src="assets/Favicon.png" alt="">
       <span id="P-Window-Title">YtRandomizzer</span>
     </div>
-    <div id="Div-Logo">
-      <img id="Img-Logo" src="/assets/Logo.png">
-    </div>
+    <img id="Img-Logo" src="/assets/Logo.png">
     <div id="Div-Restore" hidden>
       <p id="P-Restore-Info"></p>
       <button id="Btn-Restore">Reprendre 📂</button>
       <button id="Btn-Forget">Ignorer ✖</button>
     </div>
-    <div id="Div-Header">
-      <p class="Text-Medium">Load and Shuffle many YouTube Playlists without any Performance Issues</p>
-    </div>
+    <p class="Text-Medium">Load and Shuffle many YouTube Playlists without any Performance Issues</p>
     <div id="Div-Shuffler">
-      <div>
-        <p class="Text-Small">Playlists</p>
-        <textarea id="Inp-Playlist" placeholder="Paste Your YouTube Playlists" rows="4"></textarea>
-      </div>
-      <div id="Div-Token">
-        <p class="Text-Small">Optional Youtube Api Token</p>
-        <input id="Inp-Token">
-      </div>
-      <div id="Div-Shuffler-Buttons"> 
+      <p class="Text-Small">Playlists</p>
+      <textarea id="Inp-Playlist" placeholder="Paste Your YouTube Playlists" rows="4"></textarea>
+      <p class="Text-Small">Optional Youtube Api Token</p>
+      <input id="Inp-Token">
+      <div id="Div-Shuffler-Buttons">
         <button id="Btn-Load">Load Playlist 📥</button>
         <button id="Btn-Display"><img id="Img-Ghost" src="assets/Show.png"></button>
         <button id="Btn-Shuffle">Shuffle Playlist 🎲</button>
       </div>
     </div>
-    <div id="Div-Current-Label">
-      <p class="Text-Small">Current Video</p>
-    </div>
-    <div id="Div-Title">
-      <p id="P-Media-Title" class="Text-Major"> Video Name </p>
-    </div>
     <div id="Div-Player">
-      <br/>
-      <div id="IFrame-Player-Placeholder"></div>
-      <br/>
+      <p class="Text-Small">Current Video</p>
+      <p id="P-Media-Title" class="Text-Major">Video Name</p>
+      <div id="IFrame-Media-Player-Placeholder"></div>
     </div>
-    <div id="Div-Navigation"> 
+    <div id="Div-Navigation">
       <button id="Btn-Prev">🡄 Prev</button>
       <button id="Btn-Loop" title="Loop"><img id="Img-Loop" src="assets/NoLoop.png" alt="Loop"></button>
       <button id="Btn-Next">Next 🡆</button>
     </div>
-    <div id="Div-Sound-Count">
-      <p id="P-Playlist-Count">Current Song: n/x </p> 
-    </div>
-    <div id="Div-Playlist">
-      <select id="Select-Playlist" size="12">
-      </select>
+    <div id="Div-List">
+      <p id="P-Playlist-Count">Current Song: n/x</p>
+      <select id="Select-Playlist" size="12"></select>
     </div>
     <div id="Div-Searchlist">
-      <input id="Inp-Search" type="search" placeholder="Search... 🔎">
-      <br/>
-      <select id="Select-Search" size="12"></select>
-      <br/>
-      <div id="Div-Follow-Search">
-        <input id="Chb-Follow-Search" type="checkbox" name="test">
-        <span>Follow The Search</span>
+      <div id="Div-SearchBar">
+        <input id="Inp-Search" type="search" placeholder="Search... 🔎">
+        <button id="Btn-Case" title="Match Case" aria-pressed="false"><img id="Img-Case" src="assets/NoCase.png" alt="Match Case"></button>
+        <button id="Btn-Regex" title="Use Regex" aria-pressed="false"><img id="Img-Regex" src="assets/NoRegex.png" alt="Use Regex"></button>
+      </div>
+      <div id="Div-Searchlist-Result">
+        <select id="Select-Search" size="12"></select>
+        <label id="Lbl-Follow-Search"><input id="Chb-Follow-Search" type="checkbox"> Follow The Search</label>
       </div>
     </div>
     <dialog id="Dlg-Message" closedby="any">

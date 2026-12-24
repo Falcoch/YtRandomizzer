@@ -1,20 +1,27 @@
 {
   "name": "ytrandomizzer",
-  "productName": "YtRandomizzer",
   "version": "1.2.1",
   "description": "YouTube playlist shuffler",
+  "keywords": [],
+  "homepage": "https://github.com/Falcoch/YtRandomizzer#readme",
+  "bugs": {
+    "url": "https://github.com/Falcoch/YtRandomizzer/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Falcoch/YtRandomizzer.git"
+  },
+  "license": "ISC",
+  "author": "Falcoch",
+  "type": "commonjs",
   "main": "Main.js",
   "scripts": {
     "start": "electron .",
-    "web": "node Server.js", 
+    "web": "node Server.js",
     "build:windows": "electron-builder --win",
     "build:linux": "electron-builder --linux",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
@@ -24,6 +31,7 @@
     "electron": "^45.5.0",
     "electron-builder": "^26.18.0"
   },
+  "productName": "YtRandomizzer",
   "build": {
     "appId": "com.ytrandomizzer.app",
     "files": [

@@ -19,9 +19,9 @@ const InpSearch  = document.getElementById("Inp-Search");
 const ChkFollow  = document.getElementById("Chb-Follow-Search");
 
 const DivNav     = document.getElementById("Div-Navigation");
-const DivCount   = document.getElementById("Div-Sound-Count");
-const DivList    = document.getElementById("Div-Playlist");
-const DivFollow  = document.getElementById("Div-Follow-Search");
+const DivList    = document.getElementById("Div-List");
+const DivSearch  = document.getElementById("Div-Searchlist");
+const DivResult  = document.getElementById("Div-Searchlist-Result");
 
 const TxtTitle   = document.getElementById("P-Media-Title");
 const TxtCount   = document.getElementById("P-Playlist-Count");
@@ -38,6 +38,11 @@ const BtnDialog  = document.getElementById("Btn-Dialog-Ok");
 const BtnLoop    = document.getElementById("Btn-Loop");
 const ImgLoop    = document.getElementById("Img-Loop");
 
+const BtnCase    = document.getElementById("Btn-Case");
+const ImgCase    = document.getElementById("Img-Case");
+const BtnRegex   = document.getElementById("Btn-Regex");
+const ImgRegex   = document.getElementById("Img-Regex");
+
 // ---------- Default State ----------
 
 const IdleVideo = 'GWf9_qSrnOM';
@@ -50,6 +55,9 @@ const IdPattern = /^[A-Za-z0-9_-]{10,}$/;
 let Player = null;
 
 let loop   = false;
+
+let matchCase = false;
+let useRegex  = false;
 
 const Queue =
 {
@@ -84,7 +92,7 @@ function Init()
 // Fucntion name imposed by Youtube player
 function onYouTubeIframeAPIReady()
 {
-    Player = new YT.Player("IFrame-Player-Placeholder",
+    Player = new YT.Player("IFrame-Media-Player-Placeholder",
     {
         height: '360',
         width: '640',
@@ -93,6 +101,9 @@ function onYouTubeIframeAPIReady()
             'onReady': () => PlayIdle(),
             'onStateChange': (e) =>
             {
+                if(e.data === YT.PlayerState.PLAYING)
+                    SetPlayable(Queue.Index, true);
+
                 if(e.data === YT.PlayerState.ENDED)
                 {
                     if(loop)
@@ -104,6 +115,7 @@ function onYouTubeIframeAPIReady()
             'onError': (e) => 
             {
                 console.log("Error " + e.data + " : " + Queue.Videos[Queue.Index]?.Title);
+                SetPlayable(Queue.Index, false);
                 GoNext();
             }
         }
@@ -165,6 +177,22 @@ function ToggleLoop()
 {
     loop = !loop;
     ImgLoop.src = loop ? "assets/Loop.png" : "assets/NoLoop.png";
+}
+
+function ToggleCase()
+{
+    matchCase = !matchCase;
+    ImgCase.src = matchCase ? "assets/Case.png" : "assets/NoCase.png";
+    BtnCase.setAttribute("aria-pressed", matchCase);
+    UpdateSearch();
+}
+
+function ToggleRegex()
+{
+    useRegex = !useRegex;
+    ImgRegex.src = useRegex ? "assets/Regex.png" : "assets/NoRegex.png";
+    BtnRegex.setAttribute("aria-pressed", useRegex);
+    UpdateSearch();
 }
 
 // ---------- Server Communication ----------
@@ -252,7 +280,7 @@ function AddVideos(videos)
     {
         const Pos = Queue.Videos.length + i;
 
-        Frag.append(new Option(Pos + " | " + video.Title, Pos));
+        Frag.append(new Option(Pos + " - " + video.Title, Pos));
     });
 
     SelList.disabled = false;
@@ -265,6 +293,7 @@ function ClearList()
 {
     ClearResults();
     InpSearch.value = "";
+    InpSearch.classList.remove("Invalid");
 
     Queue.Videos = [];
     Queue.Index = 0;
@@ -372,18 +401,53 @@ function GoPrev()
 
 // ---------- Searching ----------
 
+function Match(left, right)
+{
+    if(useRegex)
+        return new RegExp(right, matchCase ? "" : "i").test(left);
+
+    if(matchCase)
+        return left.includes(right);
+
+    return left.toLowerCase().includes(right.toLowerCase());
+}
+
+function UpdateSearch()
+{
+    InpSearch.classList.remove("Invalid");
+
+    if(InpSearch.value.length >= 2)
+        Search(InpSearch.value);
+    else
+        SetResultsHidden(true);
+}
+
 function Search(text)
 {
-    const Query = text.toLowerCase();
+    const Frag = document.createDocumentFragment();
+
+    try
+    {
+        Queue.Videos.forEach((video, i) =>
+        {
+            if(Match(video.Title, text))
+            {
+                const Item = new Option(i + " - " + video.Title, i);
+
+                Item.classList.toggle("Unplayable", video.Playable === false);
+                Frag.append(Item);
+            }
+        });
+    }
+    catch
+    {
+        InpSearch.classList.add("Invalid");
+        return;
+    }
 
     ClearResults();
     SelSearch.disabled = false;
-
-    Queue.Videos.forEach((video, i) =>
-    {
-        if(video.Title.toLowerCase().includes(Query))
-            SelSearch.add(new Option(i + " | " + video.Title, i));
-    });
+    SelSearch.append(Frag);
 
     SetResultsHidden(SelSearch.options.length === 0);
 }
@@ -396,6 +460,20 @@ function ClearResults()
 }
 
 // ---------- Display ----------
+
+function SetPlayable(index, state)
+{
+    const Video = Queue.Videos[index];
+
+    if(!Video)
+        return;
+
+    Video.Playable = state;
+    SelList.options[index].classList.toggle("Unplayable", !state);
+
+    // The video may also be shown in the search results
+    SelSearch.querySelector(`option[value="${index}"]`)?.classList.toggle("Unplayable", !state);
+}
 
 function UpdateCount()
 {
@@ -419,18 +497,16 @@ function UpdateTitlebar()
 function SetNavHidden(state)
 {
     DivNav.hidden = state;
-    DivCount.hidden = state;
 }
 
 function SetBarHidden(state)
 {
-    InpSearch.hidden = state;
+    DivSearch.hidden = state;
 }
 
 function SetResultsHidden(state)
 {
-    SelSearch.hidden = state;
-    DivFollow.hidden = state;
+    DivResult.hidden = state;
 }
 
 function SetListHidden(state)
@@ -633,13 +709,9 @@ BtnDisplay.addEventListener("click", () =>
 SelList.addEventListener("change", (e) => PlayAt(e.target.value));
 SelSearch.addEventListener("change", (e) => PlayAt(e.target.value));
 
-InpSearch.addEventListener("input", (e) =>
-{
-    if(e.target.value.length >= 2)
-        Search(e.target.value);
-    else
-        SetResultsHidden(true);
-});
+InpSearch.addEventListener("input", UpdateSearch);
+BtnCase.addEventListener("click", ToggleCase);
+BtnRegex.addEventListener("click", ToggleRegex);
 
 BtnRestore.addEventListener("click", () => RestoreState(ReadState()));
 BtnForget.addEventListener("click", ForgetState);
