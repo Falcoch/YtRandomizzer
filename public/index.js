@@ -107,7 +107,8 @@ function Init()
         ShowRestore(StoredCount);
 }
 
-// Fucntion name imposed by Youtube player
+// Function name imposed by Youtube player
+// eslint-disable-next-line no-unused-vars
 function onYouTubeIframeAPIReady()
 {
     Player = new YT.Player("IFrame-Media-Player-Placeholder",
@@ -627,9 +628,9 @@ function SaveQueue()
     {
         localStorage.setItem(Settings.Keys.Queue, JSON.stringify(Data));
     }
-    catch
+    catch(e)
     {
-        
+        console.warn("Queue could not be saved:", e);
     }
 }
 
@@ -641,9 +642,9 @@ function SavePos(time)
     {
         localStorage.setItem(Settings.Keys.Pos, JSON.stringify(Data));
     }
-    catch
+    catch(e)
     {
-        
+        console.warn("Position could not be saved:", e);
     }
 }
 
@@ -694,9 +695,10 @@ function SaveFavorites()
     {
         localStorage.setItem(Settings.Keys.Favorites, JSON.stringify(Data));
     }
-    catch
+    catch(e)
     {
-        
+        console.warn("Favorites could not be saved:", e);
+        ShowMessage("Your favorites could not be saved.");
     }
 }
 

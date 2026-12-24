@@ -5,10 +5,28 @@ const Express = require('express');
 const Cors    = require('cors');
 
 const App       = Express();
-const Port      = Number(process.env.PORT) || 3000;
+const Port      = Number(GetArguments(['--port', '-p']) || process.env.PORT) || 3000;
 const ServerKey = process.env.API_KEY;
 const CacheTtl  = 5 * 60 * 1000;
 const Cache     = new Map();
+
+function GetArguments(names)
+{
+    const Argv = process.argv;
+    for(let i = 0; i < Argv.length; i++)
+    {
+        for(const Name of names)
+        {
+            if(Argv[i] === Name)
+                return Argv[i + 1];
+
+            if(Argv[i].startsWith(Name + "="))
+                return Argv[i].slice(Name.length + 1);
+        }
+    }
+
+    return null;
+}
 
 App.use(Cors());
 App.use(Express.static(Path.join(__dirname, 'public')));
@@ -91,3 +109,5 @@ App.listen(Port, '127.0.0.1', () =>
 {
     console.log("Site running on http://localhost:" + Port);
 });
+
+module.exports = { Port };

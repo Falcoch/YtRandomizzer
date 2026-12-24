@@ -20,7 +20,8 @@
     "web": "node Server.js",
     "build:windows": "electron-builder --win",
     "build:linux": "electron-builder --linux",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "lint": "eslint ."
   },
   "dependencies": {
     "cors": "^2.8.6",
@@ -28,8 +29,11 @@
     "express": "^5.2.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "electron": "^45.5.0",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "^26.18.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
   },
   "productName": "YtRandomizzer",
   "build": {
@@ -37,8 +41,7 @@
     "files": [
       "Main.js",
       "Server.js",
-      "public/**/*",
-      ".env"
+      "public/**/*"
     ],
     "win": {
       "target": "portable"

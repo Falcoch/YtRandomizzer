@@ -12,22 +12,22 @@
       <img id="Img-Titlebar" src="assets/Favicon.png" alt="">
       <span id="P-Window-Title">YtRandomizzer</span>
     </div>
-    <img id="Img-Logo" src="/assets/Logo.png">
+    <img id="Img-Logo" src="/assets/Logo.png" alt="YtRandomizzer">
     <div id="Div-Restore" hidden>
       <p id="P-Restore-Info"></p>
-      <button id="Btn-Restore">Reprendre 📂</button>
-      <button id="Btn-Forget">Ignorer ✖</button>
+      <button type="button" id="Btn-Restore">Reprendre 📂</button>
+      <button type="button" id="Btn-Forget">Ignorer ✖</button>
     </div>
     <p class="Text-Medium">Load and Shuffle many YouTube Playlists without any Performance Issues</p>
     <div id="Div-Shuffler">
       <p class="Text-Small">Playlists</p>
       <textarea id="Inp-Playlist" placeholder="Paste Your YouTube Playlists" rows="4"></textarea>
       <p class="Text-Small">Optional Youtube Api Token</p>
-      <input id="Inp-Token">
+      <input id="Inp-Token" type="text">
       <div id="Div-Shuffler-Buttons">
-        <button id="Btn-Load">Load Playlist 📥</button>
-        <button id="Btn-Display"><img id="Img-Ghost" src="assets/Show.png"></button>
-        <button id="Btn-Shuffle">Shuffle Playlist 🎲</button>
+        <button type="button" id="Btn-Load">Load Playlist 📥</button>
+        <button type="button" id="Btn-Display"><img id="Img-Ghost" src="assets/Show.png" alt="Show or Hide Video"></button>
+        <button type="button" id="Btn-Shuffle">Shuffle Playlist 🎲</button>
       </div>
     </div>
     <div id="Div-Player">
@@ -36,10 +36,10 @@
       <div id="IFrame-Media-Player-Placeholder"></div>
     </div>
     <div id="Div-Navigation">
-      <button id="Btn-Prev">🡄 Prev</button>
-      <button id="Btn-Loop" title="Loop"><img id="Img-Loop" src="assets/NoLoop.png" alt="Loop"></button>
-      <button id="Btn-Favorite" title="Favorite" aria-pressed="false"><img id="Img-Favorite" src="assets/NoFavorite.png" alt="Favorite"></button>
-      <button id="Btn-Next">Next 🡆</button>
+      <button type="button" id="Btn-Prev">🡄 Prev</button>
+      <button type="button" id="Btn-Loop" title="Loop"><img id="Img-Loop" src="assets/NoLoop.png" alt="Loop"></button>
+      <button type="button" id="Btn-Favorite" title="Favorite" aria-pressed="false"><img id="Img-Favorite" src="assets/NoFavorite.png" alt="Favorite"></button>
+      <button type="button" id="Btn-Next">Next 🡆</button>
     </div>
     <div id="Div-List">
       <p id="P-Playlist-Count">Current Song: n/x</p>
@@ -48,18 +48,18 @@
     <div id="Div-Searchlist">
       <div id="Div-SearchBar">
         <input id="Inp-Search" type="search" placeholder="Search... 🔎">
-        <button id="Btn-Case" title="Match Case" aria-pressed="false"><img id="Img-Case" src="assets/NoCase.png" alt="Match Case"></button>
-        <button id="Btn-Regex" title="Use Regex" aria-pressed="false"><img id="Img-Regex" src="assets/NoRegex.png" alt="Use Regex"></button>
-        <button id="Btn-Only-Favorites" title="Only Favorites" aria-pressed="false"><img id="Img-Only-Favorites" src="assets/NoFavorite.png" alt="Only Favorites"></button>
+        <button type="button" id="Btn-Case" title="Match Case" aria-pressed="false"><img id="Img-Case" src="assets/NoCase.png" alt="Match Case"></button>
+        <button type="button" id="Btn-Regex" title="Use Regex" aria-pressed="false"><img id="Img-Regex" src="assets/NoRegex.png" alt="Use Regex"></button>
+        <button type="button" id="Btn-Only-Favorites" title="Only Favorites" aria-pressed="false"><img id="Img-Only-Favorites" src="assets/NoFavorite.png" alt="Only Favorites"></button>
       </div>
       <div id="Div-Searchlist-Result">
         <select id="Select-Search" size="12"></select>
         <label id="Lbl-Follow-Search"><input id="Chb-Follow-Search" type="checkbox"> Follow The Search</label>
       </div>
     </div>
-    <dialog id="Dlg-Message" closedby="any">
+    <dialog id="Dlg-Message" aria-label="Message" aria-describedby="P-Dialog-Text" closedby="any">
       <p id="P-Dialog-Text"></p>
-      <button id="Btn-Dialog-Ok">OK</button>
+      <button type="button" id="Btn-Dialog-Ok">OK</button>
     </dialog>
     <script src="index.js"></script>
   </body>

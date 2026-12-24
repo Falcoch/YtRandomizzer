@@ -1,26 +1,6 @@
 const Electron = require('electron');
 
-require('./Server.js');
-
-const Port = Number(GetArguments(['--port', '-p']) || process.env.PORT) || 3000;
-
-function GetArguments(names)
-{
-    const Argv = process.argv;
-    for(let i = 0; i < Argv.length; i++)
-    {
-        for(const Name of names)
-        {
-            if(Argv[i] === Name)
-                return Argv[i + 1];
-
-            if(Argv[i].startsWith(Name + "="))
-                return Argv[i].slice(Name.length + 1);
-        }
-    }
-
-    return null;
-}
+const { Port } = require('./Server.js');
 
 Electron.app.whenReady().then(() =>
 {
