@@ -20,6 +20,14 @@ function OnStart()
         },
     });
 
+    Win.webContents.setWindowOpenHandler(({ url }) =>
+    {
+        if (/^https?:\/\//.test(url)) 
+            Electron.shell.openExternal(url);
+        
+        return { action: 'deny' };
+    });
+
     Win.loadURL(`http://localhost:${Port}/`);
 }
 
