@@ -8,17 +8,24 @@
     <link rel="icon" type="image/x-icon" href="/assets/Favicon.ico">
   </head>
   <body>
+    <!-- Title Bar -->
     <div id="Div-Titlebar">
       <img id="Img-Titlebar" src="assets/Favicon.png" alt="">
       <span id="P-Window-Title">YtRandomizzer</span>
     </div>
+    
+    <!-- YtRandomizzer Title Logo -->
     <img id="Img-Logo" src="/assets/Logo.png" alt="YtRandomizzer">
+    <p class="Text-Medium">Load and Shuffle many YouTube Playlists without any Performance Issues</p>
+    
+    <!-- Restore Dialog -->
     <div id="Div-Restore" hidden>
       <p id="P-Restore-Info"></p>
       <button type="button" id="Btn-Restore">Reprendre 📂</button>
       <button type="button" id="Btn-Forget">Ignorer ✖</button>
     </div>
-    <p class="Text-Medium">Load and Shuffle many YouTube Playlists without any Performance Issues</p>
+
+    <!-- Playlist Input -->
     <div id="Div-Shuffler">
       <p class="Text-Small">Playlists</p>
       <textarea id="Inp-Playlist" placeholder="Paste Your YouTube Playlists" rows="4"></textarea>
@@ -30,21 +37,29 @@
         <button type="button" id="Btn-Shuffle">Shuffle Playlist 🎲</button>
       </div>
     </div>
+
+    <!-- Player -->
     <div id="Div-Player">
       <p class="Text-Small">Current Video</p>
       <p id="P-Media-Title" class="Text-Major">Video Name</p>
       <div id="IFrame-Media-Player-Placeholder"></div>
     </div>
+
+    <!-- Navigation -->
     <div id="Div-Navigation">
       <button type="button" id="Btn-Prev">🡄 Prev</button>
       <button type="button" id="Btn-Loop" title="Loop"><img id="Img-Loop" src="assets/NoLoop.png" alt="Loop"></button>
       <button type="button" id="Btn-Favorite" title="Favorite" aria-pressed="false"><img id="Img-Favorite" src="assets/NoFavorite.png" alt="Favorite"></button>
       <button type="button" id="Btn-Next">Next 🡆</button>
     </div>
+
+    <!-- Loaded Media List -->
     <div id="Div-List">
       <p id="P-Playlist-Count">Current Song: n/x</p>
       <select id="Select-Playlist" size="12"></select>
     </div>
+
+    <!-- Loaded Media Search List -->
     <div id="Div-Searchlist">
       <div id="Div-SearchBar">
         <input id="Inp-Search" type="search" placeholder="Search... 🔎">
@@ -57,10 +72,13 @@
         <label id="Lbl-Follow-Search"><input id="Chb-Follow-Search" type="checkbox"> Follow The Search</label>
       </div>
     </div>
+
+    <!-- Top Dialog -->
     <dialog id="Dlg-Message" aria-label="Message" aria-describedby="P-Dialog-Text" closedby="any">
       <p id="P-Dialog-Text"></p>
       <button type="button" id="Btn-Dialog-Ok">OK</button>
     </dialog>
+
     <script src="index.js"></script>
   </body>
 </html>
