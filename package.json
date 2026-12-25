@@ -24,14 +24,13 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "electron": "^45.5.0",
-    "electron-builder": "^26.18.0",
+    "electron-builder": "^26.18.1",
     "eslint": "^10.17.0",
     "globals": "^17.15.1"
   },

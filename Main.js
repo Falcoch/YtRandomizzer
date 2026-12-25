@@ -1,8 +1,15 @@
 const Electron = require('electron');
 
-const { Port } = require('./Server.js');
+const { Port, Listen } = require('./Server.js');
 
-Electron.app.whenReady().then(() =>
+Electron.app.whenReady().then(Listen).then(OpenWindow).catch((err) =>
+{
+    console.error(err.message);
+    Electron.dialog.showErrorBox("YtRandomizzer could not start", err.message);
+    Electron.app.exit(1);
+});
+
+function OpenWindow()
 {
     const Win = new Electron.BrowserWindow(
     {
@@ -19,4 +26,4 @@ Electron.app.whenReady().then(() =>
     });
 
     Win.loadURL(`http://localhost:${Port}/`);
-});
+}

@@ -2,7 +2,6 @@ const Path = require('path');
 require('dotenv').config({ path: Path.join(__dirname, '.env') });
 
 const Express = require('express');
-const Cors    = require('cors');
 
 const App       = Express();
 const Port      = Number(GetArguments(['--port', '-p']) || process.env.PORT) || 3000;
@@ -28,14 +27,27 @@ function GetArguments(names)
     return null;
 }
 
-App.use(Cors());
 App.use(Express.static(Path.join(__dirname, 'public')));
+
+App.use('/api', (req, res, next) =>
+{
+    const Site = req.get('sec-fetch-site');
+
+    if(Site && Site !== 'same-origin')
+        return res.status(403).json({ error: "Forbidden" });
+
+    next();
+});
 
 App.get('/api/playlist/:id', async (req, res) =>
 {
     try
     {
-        const Key    = req.get('x-api-key') || ServerKey;
+        const Key = req.get('x-api-key') || ServerKey;
+
+        if(!Key)
+            return res.status(401).json({ error: "A YouTube API key is required. Paste yours into the YouTube API Key field." });
+
         const Videos = await GetList(req.params.id, Key);
 
         res.json(Videos);
@@ -105,9 +117,34 @@ async function FetchList(id, key)
     return Videos;
 }
 
-App.listen(Port, '127.0.0.1', () =>
+function Listen()
 {
-    console.log("Site running on http://localhost:" + Port);
-});
+    return new Promise((resolve, reject) =>
+    {
+        App.listen(Port, '127.0.0.1', (err) =>
+        {
+            if(!err)
+            {
+                console.log("Site running on http://localhost:" + Port);
+                resolve();
+                return;
+            }
 
-module.exports = { Port };
+            if(err.code === 'EADDRINUSE')
+                reject(new Error(`Port ${Port} is already in use. YtRandomizzer may already be running. Close it, or choose another port with --port.`));
+            else
+                reject(err);
+        });
+    });
+}
+
+if(require.main === module)
+{
+    Listen().catch((err) =>
+    {
+        console.error(err.message);
+        process.exitCode = 1;
+    });
+}
+
+module.exports = { Port, Listen };

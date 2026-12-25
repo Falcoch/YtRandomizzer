@@ -57,9 +57,10 @@ const Settings =
     IdPattern: /^[A-Za-z0-9_-]{10,}$/,
     Keys:
     {
-        Queue: "YtRandomizzer.queue",
-        Pos: "YtRandomizzer.pos",
-        Favorites: "YtRandomizzer.favorites"
+        Queue:      "YtRandomizzer.queue",
+        Pos:        "YtRandomizzer.pos",
+        Favorites:  "YtRandomizzer.favorites",
+        ApiKey:     "YtRandomizzer.apiKey"
     }
 };
 
@@ -98,6 +99,7 @@ function Init()
     document.head.appendChild(Tag);
 
     HidePanels();
+    InpToken.value = ReadKey();
 
     UpdateTitlebar();
     navigator.windowControlsOverlay?.addEventListener("geometrychange", UpdateTitlebar);
@@ -702,6 +704,33 @@ function SaveFavorites()
     }
 }
 
+function SaveKey()
+{
+    try
+    {
+        if(GetKey())
+            localStorage.setItem(Settings.Keys.ApiKey, GetKey());
+        else
+            localStorage.removeItem(Settings.Keys.ApiKey);
+    }
+    catch(e)
+    {
+        console.warn("API key could not be saved:", e);
+    }
+}
+
+function ReadKey()
+{
+    try
+    {
+        return localStorage.getItem(Settings.Keys.ApiKey) || "";
+    }
+    catch
+    {
+        return "";
+    }
+}
+
 function ReadFavorites()
 {
     const Stored = ReadJson(Settings.Keys.Favorites);
@@ -839,6 +868,8 @@ BtnDisplay.addEventListener("click", () =>
 
 SelList.addEventListener("change", (e) => PlayAt(e.target.value));
 SelSearch.addEventListener("change", (e) => PlayAt(e.target.value));
+
+InpToken.addEventListener("change", SaveKey);
 
 InpSearch.addEventListener("input", UpdateSearch);
 BtnCase.addEventListener("click", ToggleCase);

@@ -53,7 +53,7 @@ API_KEY=your_youtube_api_key
 PORT=3000
 ```
 
-`PORT` is optional and defaults to `3000`. The `--port` (or `-p`) option overrides it, for example `npm run web -- --port 4000`. You can also leave out `API_KEY` and paste a key into the app's token field instead.
+`PORT` is optional and defaults to `3000`. The `--port` (or `-p`) option overrides it, for example `npm run web -- --port 4000`. You can also leave out `API_KEY` and paste a key into the app's **YouTube API Key** field instead. The app remembers it, unencrypted, in its local storage; clear the field to remove it.
 
 Then start the version you prefer:
 
@@ -89,7 +89,7 @@ Playlists must be public or unlisted.
 | `npm run build:linux` | Linux AppImage |
 
 > [!NOTE]
-> The `.env` file is not included in builds, so your API key stays private. Users paste their own key into the token field.
+> The `.env` file is not included in builds, so your API key stays private. Users paste their own key into the **YouTube API Key** field.
 
 ## AI usage 🤖
 
