@@ -120,8 +120,18 @@ button:active
 {
     display: block;
     margin: 0 auto;
-    width: 30%;
+    width: 40%;
 }
+
+#Hr-Logo
+{
+    width: 40%;
+    height: 2px;
+    margin: 16px auto;
+    border: none;
+    background-color: #ffffff;
+}
+
 
 /* ---- Resume banner ----------------------------------- */
 
@@ -236,7 +246,7 @@ button:active
 
 #Inp-Token
 {
-    width: 15%;
+    width: 20%;
     padding: 4px;
     box-sizing: border-box;
     font-size: smaller;
@@ -394,6 +404,15 @@ button:active
     margin-left: 16px;
 }
 
+#Hr-Navigation
+{
+    width: 35%;
+    height: 2px;
+    margin: 16px auto;
+    border: none;
+    background-color: #ffffff;
+}
+
 /* ---- Playlist ---------------------------------------- */
 
 #Select-Playlist
@@ -460,7 +479,7 @@ button:active
     background-color: #ffffff;
     padding: 4px;
     border: none;
-    border-radius: 4px;
+    border-radius: 2px;
     cursor: pointer;
 }
 

@@ -25,7 +25,7 @@ function OnStart()
 
 function OnError(error)
 {
-    console.error(err.message);
-    Electron.dialog.showErrorBox("YtRandomizzer could not start", err.message);
+    console.error(error.message);
+    Electron.dialog.showErrorBox("YtRandomizzer could not start", error.message);
     Electron.app.exit(1);
 }

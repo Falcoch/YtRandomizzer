@@ -545,7 +545,7 @@ function SetToggle(button, image, icon, state)
 
 function GetLabel(video, index)
 {
-    return index + (Library.Favorites.has(video.Id) ? " ★ " : " ■ ") + video.Title;
+    return index + (Library.Favorites.has(video.Id) ? " ★ " : " | ") + video.Title;
 }
 
 function UpdateFavorite()
