@@ -64,7 +64,7 @@ const Settings =
     }
 };
 
-// YouTube player, null until the YouTube API is loaded
+// YouTube player, null until the player is ready
 let Player = null;
 
 const Queue =
@@ -113,13 +113,17 @@ function Init()
 // eslint-disable-next-line no-unused-vars
 function onYouTubeIframeAPIReady()
 {
-    Player = new YT.Player("IFrame-Media-Player-Placeholder",
+    new YT.Player("IFrame-Media-Player-Placeholder",
     {
         height: '360',
         width: '640',
         events:
         {
-            'onReady': () => PlayIdle(),
+            'onReady': (e) =>
+            {
+                Player = e.target;
+                PlayIdle();
+            },
             'onStateChange': (e) =>
             {
                 if(e.data === YT.PlayerState.PLAYING)
@@ -296,6 +300,12 @@ async function FetchAll(ids)
 
 async function LoadLists(shuffle)
 {
+    if(!Player)
+    {
+        ShowMessage("The YouTube player is not ready yet. Try again in a moment.");
+        return;
+    }
+
     const Ids = GetListIds();
 
     if(Ids.length === 0)
@@ -458,7 +468,7 @@ function PlayPrevSearch()
 
 function GoNext()
 {
-    if(ChkFollow.checked)
+    if(ChkFollow.checked && SelSearch.options.length > 0)
         PlayNextSearch();
     else
         PlayNext();
@@ -466,7 +476,7 @@ function GoNext()
 
 function GoPrev()
 {
-    if(ChkFollow.checked)
+    if(ChkFollow.checked && SelSearch.options.length > 0)
         PlayPrevSearch();
     else
         PlayPrev();
@@ -492,7 +502,10 @@ function UpdateSearch()
     if(InpSearch.value.length >= 2 || Filter.OnlyFavorites)
         Search(InpSearch.value);
     else
+    {
+        ClearResults();
         SetResultsHidden(true);
+    }
 }
 
 function Search(text)
@@ -751,7 +764,13 @@ function RestoreState()
 {
     const Stored = ReadQueue();
 
-    if(!Player || !Stored)
+    if(!Player)
+    {
+        ShowMessage("The YouTube player is not ready yet. Try again in a moment.");
+        return;
+    }
+
+    if(!Stored)
         return;
 
     // Read before StartPlayer, which saves a new position
