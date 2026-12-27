@@ -288,12 +288,19 @@ async function FetchList(id, key)
 
 async function FetchAll(ids)
 {
-    let videos = [];
+    const Results = await Promise.allSettled(ids.map((id) => FetchList(id, GetKey())));
+    const Videos  = [];
+    const Errors  = [];
 
-    for(const Id of ids)
-        videos = videos.concat(await FetchList(Id, GetKey()));
+    Results.forEach((result, i) =>
+    {
+        if(result.status === "fulfilled")
+            Videos.push(...result.value);
+        else
+            Errors.push({ Id: ids[i], Message: result.reason.message });
+    });
 
-    return videos;
+    return { Videos, Errors };
 }
 
 // ---------- Loading ----------
@@ -314,13 +321,21 @@ async function LoadLists(shuffle)
         return;
     }
 
+    let errors;
+
     try
     {
-        let videos = await FetchAll(Ids);
+        const Result = await FetchAll(Ids);
+        let videos = Result.Videos;
+
+        errors = Result.Errors;
 
         if(videos.length === 0)
         {
-            ShowMessage("No playable video found in these playlists.");
+            // Same cause for every playlist (invalid key, quota...): show it once
+            const Messages = [...new Set(errors.map((error) => error.Message))];
+
+            ShowMessage(Messages.join("\n") || "No playable video found in these playlists.");
             return;
         }
 
@@ -339,6 +354,12 @@ async function LoadLists(shuffle)
     }
 
     StartPlayer();
+
+    if(errors.length > 0)
+    {
+        const Lines = errors.map((error) => `${error.Id}: ${error.Message}`);
+        ShowMessage(`${errors.length} playlist(s) could not be loaded:\n${Lines.join("\n")}`);
+    }
 }
 
 function Shuffle(list)
